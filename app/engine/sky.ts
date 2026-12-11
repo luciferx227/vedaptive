@@ -3,7 +3,7 @@
   planets & moons, spiritual constellations (neon), shooting stars, aurora, UFO light beam.
 */
 import type { World } from '../config/site'
-import { rng, hash, lerp, mix, rgba, reducedMotion, type Rng } from './util'
+import { rng, hash, lerp, mix, clamp, rgba, reducedMotion, type Rng } from './util'
 import * as P from './paint'
 
 type Pt = [number, number]
@@ -88,7 +88,10 @@ let cons: Cons[] = []
 let bodies: Body[] = []
 let flash = 0
 let shoots: Shoot[] = []
-let nextShoot = 6
+let nextShoot = 4
+/* Shooting stars drift slowly enough to catch with a mouse or a thumb. */
+const SHOOT_TAIL = 150
+const CATCH_R = matchMedia('(pointer: coarse)').matches ? 84 : 66
 let rings: Ring[] = []
 let hoverCons: Cons | null = null
 let strips: HTMLCanvasElement[] = []
@@ -360,8 +363,12 @@ function consAt(x: number, y: number): Cons | null {
 function shootAt(x: number, y: number): Shoot | null {
   for (const s of shoots) {
     if (s.dead) continue
-    const dx = x - s.x, dy = y - s.y
-    if (dx * dx + dy * dy < 48 * 48) return s
+    // forgiving catch: anywhere near the head or along the bright part of the tail counts
+    const sp = Math.hypot(s.vx, s.vy)
+    const ux = s.vx / sp, uy = s.vy / sp
+    const t = clamp((x - s.x) * -ux + (y - s.y) * -uy, 0, SHOOT_TAIL * 0.6)
+    const dx = x - (s.x - ux * t), dy = y - (s.y - uy * t)
+    if (dx * dx + dy * dy < CATCH_R * CATCH_R) return s
   }
   return null
 }
@@ -600,17 +607,17 @@ function drawCons() {
 
 function spawnShoot() {
   const dir = Math.random() < 0.5 ? 1 : -1
-  const x = W * (0.15 + Math.random() * 0.7), y = H * (0.04 + Math.random() * 0.25)
-  const ang = ((18 + Math.random() * 18) * Math.PI) / 180
-  const sp = Math.max(W, 700) * (0.32 + Math.random() * 0.14)
-  shoots.push({ x, y, vx: Math.cos(ang) * sp * dir, vy: Math.sin(ang) * sp, life: 0, max: 1.6 + Math.random() * 0.5 })
+  const x = W * (0.2 + Math.random() * 0.6), y = H * (0.05 + Math.random() * 0.22)
+  const ang = ((14 + Math.random() * 14) * Math.PI) / 180
+  const sp = Math.max(W, 700) * (0.12 + Math.random() * 0.05)
+  shoots.push({ x, y, vx: Math.cos(ang) * sp * dir, vy: Math.sin(ang) * sp, life: 0, max: 3.8 + Math.random() * 0.8 })
 }
 
 function updateShoots(dt: number) {
   nextShoot -= dt
   if (nextShoot <= 0) {
     spawnShoot()
-    nextShoot = 8 + Math.random() * 10
+    nextShoot = 6 + Math.random() * 6
   }
   c.globalCompositeOperation = 'lighter'
   for (const s of shoots) {
@@ -625,7 +632,7 @@ function updateShoots(dt: number) {
     }
     const a = Math.sin(k * Math.PI)
     const sp = Math.hypot(s.vx, s.vy)
-    const tx = s.x - (s.vx / sp) * 170, ty = s.y - (s.vy / sp) * 170
+    const tx = s.x - (s.vx / sp) * SHOOT_TAIL, ty = s.y - (s.vy / sp) * SHOOT_TAIL
     const g = c.createLinearGradient(s.x, s.y, tx, ty)
     g.addColorStop(0, `rgba(230,250,255,${a})`)
     g.addColorStop(0.3, rgba(world.accent2, a * 0.5))
@@ -637,7 +644,7 @@ function updateShoots(dt: number) {
     c.lineTo(tx, ty)
     c.stroke()
     c.globalAlpha = a
-    c.drawImage(sprite, s.x - 15, s.y - 15, 30, 30)
+    c.drawImage(sprite, s.x - 21, s.y - 21, 42, 42)
     c.globalAlpha = 1
   }
   shoots = shoots.filter((s) => !s.dead)

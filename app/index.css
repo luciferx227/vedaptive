@@ -418,9 +418,27 @@ ul, ol { list-style: none; }
 .rune.is-lit { stroke: var(--line-hot); opacity: 1; filter: drop-shadow(0 0 6px var(--accent2)); }
 .rune.is-lit circle { stroke-dasharray: none; }
 
-/* portal */
-.ov-portal .ov-box { text-align: center; background: radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--accent) 30%, #120a2c), #05040f 70%); }
-.ov-portal .eyebrow { justify-content: center; }
+/* hidden 8th planet on the star map */
+.planet.is-locked .planet-orb {
+  display: grid; place-items: center; font-family: var(--f-display); font-size: 20px; font-weight: 700; color: var(--line-hot);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .06), rgba(5, 4, 18, .9) 70%);
+  border: 1px dashed var(--line-hot); box-shadow: 0 0 14px color-mix(in srgb, var(--accent2) 35%, transparent);
+  text-shadow: 0 0 10px var(--accent2); animation: breathe 2.6s ease-in-out infinite;
+}
+.planet.is-locked .planet-name, .planet.is-locked .planet-place { color: var(--dim); }
+.planet.is-nope { animation: nope .45s ease; }
+@keyframes nope { 0%, 100% { translate: 0 0; } 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } }
+.planet-vault.is-new .planet-orb { animation: beckon-orb 1.6s ease-in-out infinite; }
+@keyframes beckon-orb { 0%, 100% { box-shadow: 0 0 18px var(--pa); } 50% { box-shadow: 0 0 0 6px rgba(5, 4, 18, .9), 0 0 0 7px var(--pa), 0 0 38px var(--pa); } }
+.map-lock { margin-top: 10px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--dim); min-height: 3em; }
+.map-lock.is-on { color: var(--line-hot); }
+
+/* reward (hidden planet panel) */
+.reward-card .panel { text-align: center; }
+.reward-card .eyebrow { justify-content: center; }
+.reward-card .seed { width: 110px; height: 110px; }
+.reward-card .ticket { margin: 18px auto 0; }
+.reward-card .btn-neon { margin-top: 20px; }
 .seed { width: 150px; height: 150px; margin: 0 auto 8px; display: block; overflow: visible; animation: spin 50s linear infinite; filter: drop-shadow(0 0 8px var(--accent2)); }
 .seed circle { fill: none; stroke: var(--line-hot); stroke-width: .6; stroke-dasharray: 101; stroke-dashoffset: 101; animation: draw 1.4s ease-out forwards; }
 .seed .seed-outer { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 208; stroke-dashoffset: 208; animation-delay: 1.3s; }
@@ -437,7 +455,6 @@ ul, ol { list-style: none; }
 .ticket-code { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; padding: 10px 0; border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); width: 100%; }
 .ticket-code code { font-family: var(--f-display); font-size: clamp(17px, 3.4vw, 22px); letter-spacing: .18em; color: #fff; text-shadow: 0 0 14px var(--accent2); }
 .ticket-perks { display: grid; gap: 4px; font-size: 13px; color: var(--dim); }
-.ov-portal .btn-neon { margin-top: 22px; }
 
 /* lightbox */
 .ov-art .ov-box { width: auto; padding: 14px 14px 12px; }
@@ -552,3 +569,4 @@ ul, ol { list-style: none; }
   .scroll-cue .scroll-text { display: none; }
   .scroll-cue:not(.is-home) { bottom: 12px; }
 }
+.reward-card .p-rule { margin-left: auto; margin-right: auto; }

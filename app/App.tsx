@@ -1,17 +1,24 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { worlds, worldById, type World } from './config/site'
+import { worlds, worldById, vault, rewardUnlock, type World } from './config/site'
 import * as scene from './engine/scene'
 import * as Quests from './engine/quests'
 import * as audio from './engine/audio'
-import { on } from './engine/util'
+import { on, toast } from './engine/util'
 import { WorldPanel } from './components/Panels'
-import { StarMap, Journal, Portal, Lightbox, Toasts } from './components/Overlays'
+import { StarMap, Journal, Lightbox, Toasts } from './components/Overlays'
 import { Logo, IconSound, IconMute, IconEye, IconPanel, IconMap, IconBook } from './components/Icons'
 
 const idFromHash = () => {
   const h = window.location.hash.replace('#', '')
+  if (h === vault.id) return Quests.rewardOpen() ? h : 'home'
   return worlds.some((w) => w.id === h) ? h : 'home'
 }
+const lockedToast = () =>
+  toast(
+    `<b>The hidden planet is locked</b> · wake the runes to land there <span class="toast-count">${Quests.rewardProgress()}/${rewardUnlock.length}</span>`,
+    'soft',
+    4200
+  )
 
 export default function App() {
   const sky = useRef<HTMLCanvasElement>(null)
@@ -26,7 +33,7 @@ export default function App() {
   const [sound, setSound] = useState(false)
   const [map, setMap] = useState(false)
   const [journal, setJournal] = useState(false)
-  const [portal, setPortal] = useState(false)
+  const [reveal, setReveal] = useState(false)
   const [art, setArt] = useState<{ seed: number; title: string } | null>(null)
   const seeker = useSyncExternalStore(Quests.subscribe, Quests.getState)
   const journalWasFound = useRef(seeker.journal)
@@ -51,20 +58,41 @@ export default function App() {
 
   // hash routing: every destination change is a warp jump
   useEffect(() => {
-    const onHash = () => scene.go(idFromHash())
+    const onHash = () => {
+      if (window.location.hash === '#' + vault.id && !Quests.rewardOpen()) {
+        lockedToast()
+        history.replaceState(null, '', '#' + scene.currentWorld().id)
+        return
+      }
+      scene.go(idFromHash())
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
   const go = useCallback((id: string) => {
+    if (id === vault.id && !Quests.rewardOpen()) {
+      lockedToast()
+      return
+    }
     if (window.location.hash.replace('#', '') === id) scene.go(id)
     else window.location.hash = id
   }, [])
 
-  useEffect(() => on('portal', () => setPortal(true)), [])
+  // every rune awake: the hidden 8th planet appears on the star map
+  useEffect(
+    () =>
+      on('portal', () => {
+        toast('<b>A hidden planet appeared</b> · your rewards are waiting on the star map', 'rune', 5200)
+        setReveal(true)
+        setJournal(false)
+        setMap(true)
+      }),
+    []
+  )
 
   // scroll / swipe / page keys travel the journey: one gesture = one warp to the next world
-  const overlayOpen = map || journal || portal || !!art
+  const overlayOpen = map || journal || !!art
   useEffect(() => {
     if (overlayOpen) return
     let acc = 0
@@ -148,12 +176,12 @@ export default function App() {
       if (e.key === 'Escape') {
         setMap(false)
         setJournal(false)
-        setPortal(false)
         setArt(null)
         return
       }
       const n = Number(e.key)
       if (n >= 1 && n <= worlds.length) go(worlds[n - 1].id)
+      else if (n === worlds.length + 1) go(vault.id)
       else if (e.key === 'm' || e.key === 'M') setMap((v) => !v)
       else if ((e.key === 'j' || e.key === 'J') && Quests.getState().journal) setJournal((v) => !v)
       else if (e.key === 'e' || e.key === 'E') setExplore((v) => !v)
@@ -237,7 +265,7 @@ export default function App() {
 
       <button className={'scroll-cue' + (out ? ' is-out' : '') + (world.id === 'home' ? ' is-home' : '')} onClick={() => go(nextWorld.id)} aria-label={'Travel to ' + nextWorld.label}>
         <span className="scroll-mouse" aria-hidden="true"><i /></span>
-        <span className="scroll-text">{world.id === 'home' ? 'Scroll to begin the journey' : wi === worlds.length - 1 ? 'Scroll · back to origin' : 'Scroll · next stop ' + nextWorld.label}</span>
+        <span className="scroll-text">{world.id === 'home' ? 'Scroll to begin the journey' : nextWorld.id === 'home' ? 'Scroll · back to origin' : 'Scroll · next stop ' + nextWorld.label}</span>
         <span className="scroll-chev" aria-hidden="true" />
       </button>
 
@@ -245,22 +273,32 @@ export default function App() {
         © {new Date().getFullYear()} Vedaptive · Not all who wander are lost. Some are looking up.
       </p>
 
-      <StarMap open={map} onClose={() => setMap(false)} current={world.id} go={go} />
+      <StarMap
+        open={map}
+        onClose={() => {
+          setMap(false)
+          setReveal(false)
+        }}
+        current={world.id}
+        go={go}
+        state={seeker}
+        reveal={reveal}
+      />
       <Journal
         open={journal}
         onClose={() => setJournal(false)}
         state={seeker}
         onPortal={() => {
           setJournal(false)
-          setPortal(true)
+          go(vault.id)
         }}
         onReset={() => {
           Quests.reset()
           journalWasFound.current = false
           setJournal(false)
+          if (scene.currentWorld().id === vault.id) go('home')
         }}
       />
-      <Portal open={portal} onClose={() => setPortal(false)} />
       <Lightbox art={art} onClose={() => setArt(null)} />
       <Toasts />
     </>

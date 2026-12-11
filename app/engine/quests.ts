@@ -3,7 +3,7 @@
   NOTE: everything here runs in the browser, so a determined visitor can read it.
   Real prizes need server-issued one-time codes — see README.md.
 */
-import { quests, whispers, type QuestId } from '../config/site'
+import { quests, whispers, rewardUnlock, type QuestId } from '../config/site'
 import { on, emit, store, toast } from './util'
 import * as audio from './audio'
 import * as Sky from './sky'
@@ -37,6 +37,9 @@ function set(p: Partial<SeekerState>) {
 }
 export const doneCount = (s = state) => quests.filter((q) => s.done[q.id]).length
 export const allDone = (s = state) => doneCount(s) === quests.length
+/** The hidden Rewards planet is open once every quest in `rewardUnlock` is done. */
+export const rewardOpen = (s = state) => rewardUnlock.every((id) => s.done[id])
+export const rewardProgress = (s = state) => rewardUnlock.filter((id) => s.done[id]).length
 
 export function reset() {
   set(fresh())
@@ -50,13 +53,14 @@ export function reset() {
 
 function complete(id: QuestId) {
   if (state.done[id]) return
+  const wasOpen = rewardOpen()
   set({ done: { ...state.done, [id]: true } })
   audio.chord([0, 2, 4, 7, 9], { strum: 0.09, vol: 0.18 })
   const q = quests.find((x) => x.id === id)!
   toast(`<b>Rune awakened</b> · ${q.name} <span class="toast-count">${doneCount()}/${quests.length}</span>`, 'rune', 4800)
   FX.burst(window.innerWidth / 2, window.innerHeight * 0.42, CHAKRA, 70, 1.5)
   emit('quest-done', { id })
-  if (allDone()) setTimeout(() => emit('portal', {}), 2400)
+  if (!wasOpen && rewardOpen()) setTimeout(() => emit('portal', {}), 2400)
 }
 
 /* ---- The Seven Blooms: chakra flowers, root (red) to crown (violet) ---- */

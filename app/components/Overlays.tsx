@@ -1,11 +1,11 @@
-/* Overlays: star map, seeker's journal, reward portal, art lightbox, toasts. */
+/* Overlays: star map, seeker's journal, art lightbox, toasts. The reward lives on the hidden planet (Panels.tsx). */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { worlds, quests, reward, links, type World } from '../config/site'
+import { worlds, quests, vault, rewardUnlock, type World } from '../config/site'
 import { on } from '../engine/util'
 import { drawArt } from '../engine/art'
 import type { SeekerState } from '../engine/quests'
-import { doneCount, allDone } from '../engine/quests'
-import { IconClose, IconCopy, IconSpark, IconArrow, Logo } from './Icons'
+import { doneCount, rewardOpen, rewardProgress } from '../engine/quests'
+import { IconClose, IconSpark, Logo } from './Icons'
 
 function Overlay({ open, onClose, label, className, children }: { open: boolean; onClose: () => void; label: string; className?: string; children: ReactNode }) {
   const [mounted, setMounted] = useState(open)
@@ -38,12 +38,25 @@ function Overlay({ open, onClose, label, className, children }: { open: boolean;
 }
 
 /* ---------- Star map ---------- */
-export function StarMap({ open, onClose, current, go }: { open: boolean; onClose: () => void; current: string; go: (id: string) => void }) {
+export function StarMap({ open, onClose, current, go, state, reveal }: { open: boolean; onClose: () => void; current: string; go: (id: string) => void; state: SeekerState; reveal: boolean }) {
+  const unlocked = rewardOpen(state)
+  const [nope, setNope] = useState(0)
+  useEffect(() => {
+    if (!open) setNope(0)
+  }, [open])
+  const all = [...worlds, vault]
+  const pos = (i: number) => {
+    const a = -Math.PI / 2 + (i * Math.PI * 2) / all.length
+    return { left: 50 + Math.cos(a) * 44 + '%', top: 50 + Math.sin(a) * 34 + '%' }
+  }
+  const vi = all.length - 1
   return (
     <Overlay open={open} onClose={onClose} label="Star map" className="ov-map">
       <p className="eyebrow">Navigation</p>
       <h2 className="ov-title">Star map</h2>
-      <p className="ov-sub">Tap a planet to jump there. Keys 1 to 7 work too.</p>
+      <p className="ov-sub">
+        {reveal ? 'A hidden planet has appeared. Land on it to claim your reward.' : 'Tap a planet to jump there. Keys 1 to 7 work too.'}
+      </p>
       <div className="map">
         <svg className="map-orbits" viewBox="0 0 100 100" aria-hidden="true">
           <ellipse cx="50" cy="50" rx="44" ry="34" />
@@ -51,26 +64,55 @@ export function StarMap({ open, onClose, current, go }: { open: boolean; onClose
           <ellipse cx="50" cy="50" rx="16" ry="12" />
         </svg>
         <div className="map-sun"><Logo size={44} /><span>Vedaptive</span></div>
-        {worlds.map((w: World, i) => {
-          const a = -Math.PI / 2 + (i * Math.PI * 2) / worlds.length
-          const x = 50 + Math.cos(a) * 44, y = 50 + Math.sin(a) * 34
-          return (
-            <button
-              key={w.id}
-              className={'planet' + (w.id === current ? ' is-here' : '')}
-              style={{ left: x + '%', top: y + '%', ['--pa' as string]: w.accent, ['--pb' as string]: w.sky[2], ['--pc' as string]: w.accent2 }}
-              onClick={() => {
-                onClose()
-                go(w.id)
-              }}
-            >
-              <span className="planet-orb" aria-hidden="true" />
-              <span className="planet-name">{w.label}</span>
-              <span className="planet-place">{w.id === current ? 'You are here' : w.place}</span>
-            </button>
-          )
-        })}
+        {worlds.map((w: World, i) => (
+          <button
+            key={w.id}
+            className={'planet' + (w.id === current ? ' is-here' : '')}
+            style={{ ...pos(i), ['--pa' as string]: w.accent, ['--pb' as string]: w.sky[2], ['--pc' as string]: w.accent2 }}
+            onClick={() => {
+              onClose()
+              go(w.id)
+            }}
+          >
+            <span className="planet-orb" aria-hidden="true" />
+            <span className="planet-name">{w.label}</span>
+            <span className="planet-place">{w.id === current ? 'You are here' : w.place}</span>
+          </button>
+        ))}
+        {unlocked ? (
+          <button
+            className={'planet planet-vault' + (vault.id === current ? ' is-here' : '') + (reveal ? ' is-new' : '')}
+            style={{ ...pos(vi), ['--pa' as string]: vault.accent, ['--pb' as string]: vault.sky[2], ['--pc' as string]: vault.accent2 }}
+            onClick={() => {
+              onClose()
+              go(vault.id)
+            }}
+          >
+            <span className="planet-orb" aria-hidden="true" />
+            <span className="planet-name">{vault.label}</span>
+            <span className="planet-place">{vault.id === current ? 'You are here' : vault.place}</span>
+          </button>
+        ) : (
+          <button
+            key={nope}
+            className={'planet is-locked' + (nope ? ' is-nope' : '')}
+            style={pos(vi)}
+            aria-label={`Locked planet. ${rewardProgress(state)} of ${rewardUnlock.length} runes awake.`}
+            onClick={() => setNope((n) => n + 1)}
+          >
+            <span className="planet-orb" aria-hidden="true">?</span>
+            <span className="planet-name">???</span>
+            <span className="planet-place">Locked · {rewardProgress(state)}/{rewardUnlock.length} runes</span>
+          </button>
+        )}
       </div>
+      {!unlocked && (
+        <p className={'map-lock' + (nope ? ' is-on' : '')} aria-live="polite">
+          {nope
+            ? `Something is out there, but it won't let you land. Wake all ${rewardUnlock.length} hidden runes around the grove to unlock it (${rewardProgress(state)}/${rewardUnlock.length}).${state.journal ? '' : ' The passing ship knows where they are.'}`
+            : 'One planet is still hidden.'}
+        </p>
+      )}
     </Overlay>
   )
 }
@@ -100,7 +142,7 @@ export function Journal({ open, onClose, state, onPortal, onReset }: { open: boo
       <p className="eyebrow">Recovered artifact</p>
       <h2 className="ov-title">The Seeker's Journal</h2>
       <p className="ov-sub">
-        Five runes are hidden around the grove. Wake all of them and the portal opens, with something from Dubilluminaughty waiting on the other side.
+        Five runes are hidden around the grove. Wake all of them and a hidden planet appears on the star map, with something from Dubilluminaughty waiting on it.
       </p>
       <div className="j-progress" role="progressbar" aria-valuemin={0} aria-valuemax={quests.length} aria-valuenow={n}>
         {quests.map((q) => (
@@ -125,57 +167,13 @@ export function Journal({ open, onClose, state, onPortal, onReset }: { open: boo
         })}
       </ol>
       <div className="j-actions">
-        {allDone(state) && (
+        {rewardOpen(state) && (
           <button className="btn btn-neon" onClick={onPortal}>
-            <IconSpark width={18} height={18} /> Open the portal
+            <IconSpark width={18} height={18} /> Fly to the hidden planet
           </button>
         )}
         <button className="btn btn-link" onClick={onReset}>Start the journey over</button>
       </div>
-    </Overlay>
-  )
-}
-
-/* ---------- Portal (reward) ---------- */
-export function Portal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(reward.code)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
-  }
-  const circles = [[50, 50], ...[...Array(6)].map((_, k) => [50 + Math.cos((k * Math.PI) / 3) * 16, 50 + Math.sin((k * Math.PI) / 3) * 16])]
-  return (
-    <Overlay open={open} onClose={onClose} label="The portal" className="ov-portal">
-      <svg className="seed" viewBox="0 0 100 100" aria-hidden="true">
-        {circles.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r="16" style={{ animationDelay: i * 0.18 + 's' }} />
-        ))}
-        <circle cx="50" cy="50" r="33" className="seed-outer" />
-      </svg>
-      <p className="eyebrow">All five runes are awake</p>
-      <h2 className="ov-title">The portal remembers you</h2>
-      <div className="ticket">
-        <span className="ticket-label">{reward.title}</span>
-        <div className="ticket-code">
-          <code>{reward.code}</code>
-          <button className="btn btn-small" onClick={copy}>
-            <IconCopy width={16} height={16} /> {copied ? 'Copied' : 'Copy'}
-          </button>
-        </div>
-        <ul className="ticket-perks">
-          {reward.perks.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      </div>
-      <a className="btn btn-neon" href={links.dubilluminaughty} target="_blank" rel="noreferrer">
-        {reward.cta} <IconArrow width={18} height={18} />
-      </a>
     </Overlay>
   )
 }

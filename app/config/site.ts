@@ -104,7 +104,20 @@ export const worlds: World[] = [
   },
 ]
 
-export const worldById = (id: string) => worlds.find((w) => w.id === id) ?? worlds[0]
+/**
+  The hidden 8th planet: the rewards page. It sits on the star map as a locked "?" and is not part of
+  the scroll journey. It unlocks once every quest in `rewardUnlock` (bottom of this file) is done.
+*/
+export const vault: World = {
+  id: 'rewards', label: 'Rewards', place: 'The Hidden Planet', side: 'right', root: 1,
+  sky: ['#07030f', '#220b36', '#56204f'], glow: '#ffd86b', nebula: [42, 305, 275, 20],
+  mtn: ['#55305e', '#341b44'], trees: ['#3a1d4a', '#21102e', '#0d0515'], fog: '#c98a55',
+  accent: '#ffd36b', accent2: '#ff6ad5',
+  flora: ['#ffd36b', '#ff6ad5', '#a27bff', '#5ef0ff', '#ff9a3c'],
+  planet: { hue: 40, ring: true, moon: true }, aurora: true,
+}
+
+export const worldById = (id: string) => worlds.find((w) => w.id === id) ?? (id === vault.id ? vault : worlds[0])
 
 // PLACEHOLDER voice — written as the artist talking. Rewrite in their own words before launch.
 export const home = {
@@ -196,6 +209,12 @@ export const quests: Quest[] = [
     riddle: 'Over the Sound Garden the moon hums a phrase when touched. Sing it back, one bloom per note.',
   },
 ]
+
+/**
+  Which quests unlock the hidden Rewards planet. All five by default, so visitors have to play the side quests.
+  To unlock it with just the constellations + shooting stars, use: ['weaver', 'falling']
+*/
+export const rewardUnlock: QuestId[] = ['bloom', 'weaver', 'falling', 'ring', 'hum']
 
 /** Whispers the UFO gives once the journal is found. */
 export const whispers = [

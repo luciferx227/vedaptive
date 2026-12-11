@@ -1,10 +1,10 @@
 /* Content panels, one per world, shown as neon HUD cards over the scene. Copy lives in app/config/site.ts. */
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
-import { brand, home, music, visuals, events, shop, about, contact, links, type World } from '../config/site'
+import { brand, home, music, visuals, events, shop, about, contact, links, reward, type World } from '../config/site'
 import * as audio from '../engine/audio'
 import { drawArt } from '../engine/art'
 import { toast, hash } from '../engine/util'
-import { IconArrow, IconMap, IconPlay, IconPause } from './Icons'
+import { IconArrow, IconMap, IconPlay, IconPause, IconCopy } from './Icons'
 import { Card } from './Card'
 
 interface PanelProps {
@@ -285,8 +285,53 @@ function Contact(p: PanelProps) {
   )
 }
 
+/* ---------- Rewards: the hidden 8th planet (only reachable once it is unlocked) ---------- */
+function Rewards(p: PanelProps) {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(reward.code)
+      setCopied(true)
+      audio.chord([0, 4, 7], { strum: 0.06, vol: 0.12 })
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
+  const circles = [[50, 50], ...[...Array(6)].map((_, k) => [50 + Math.cos((k * Math.PI) / 3) * 16, 50 + Math.sin((k * Math.PI) / 3) * 16])]
+  return (
+    <Card className="reward-card">
+      <svg className="seed" viewBox="0 0 100 100" aria-hidden="true">
+        {circles.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="16" style={{ animationDelay: i * 0.18 + 's' }} />
+        ))}
+        <circle cx="50" cy="50" r="33" className="seed-outer" />
+      </svg>
+      <Head world={p.world} title="You made it" />
+      <p className="p-body">Every rune is awake. Few seekers make it this far, so here is something from Dubilluminaughty.</p>
+      <div className="ticket">
+        <span className="ticket-label">{reward.title}</span>
+        <div className="ticket-code">
+          <code>{reward.code}</code>
+          <button className="btn btn-small" onClick={copy}>
+            <IconCopy width={16} height={16} /> {copied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
+        <ul className="ticket-perks">
+          {reward.perks.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+      <a className="btn btn-neon" href={links.dubilluminaughty} target="_blank" rel="noreferrer">
+        {reward.cta} <IconArrow width={18} height={18} />
+      </a>
+    </Card>
+  )
+}
+
 const MAP: Record<string, (p: PanelProps) => React.JSX.Element> = {
-  home: Hero, music: Music, visuals: Visuals, events: Events, shop: Shop, about: About, contact: Contact,
+  home: Hero, music: Music, visuals: Visuals, events: Events, shop: Shop, about: About, contact: Contact, rewards: Rewards,
 }
 
 export function WorldPanel(p: PanelProps) {
