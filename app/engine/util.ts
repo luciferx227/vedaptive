@@ -73,6 +73,8 @@ export interface BusEvents {
   sky: { type: 'star' | 'planet' | 'cons' | 'empty'; key?: string; x: number; y: number }
   ufo: { x: number; y: number }
   toast: { html: string; kind?: string; ms?: number }
+  /** Jaylien, the ship's pilot, says something in a speech bubble next to the ship. */
+  say: { text: string; ms?: number }
   go: { id: string }
   'quest-done': { id: string }
   portal: Record<string, never>

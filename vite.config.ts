@@ -7,4 +7,6 @@ export default defineConfig({
   base: process.env.DEPLOY_BASE ?? '/',
   plugins: [react()],
   server: { port: 5175 },
+  // three is only imported on demand (Jaylien); pre-bundle it so dev doesn't reload on the first ship click
+  optimizeDeps: { include: ['three', 'three/examples/jsm/loaders/GLTFLoader.js'] },
 })

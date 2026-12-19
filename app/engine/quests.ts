@@ -3,7 +3,7 @@
   NOTE: everything here runs in the browser, so a determined visitor can read it.
   Real prizes need server-issued one-time codes — see README.md.
 */
-import { quests, whispers, rewardUnlock, type QuestId } from '../config/site'
+import { quests, whispers, rewardUnlock, pilot, type QuestId } from '../config/site'
 import { on, emit, store, toast } from './util'
 import * as audio from './audio'
 import * as Sky from './sky'
@@ -182,22 +182,23 @@ function onSing(idx: number) {
   }
 }
 
-/* ---- UFO: three clicks beams down the journal ---- */
+/* ---- UFO: Jaylien talks from the ship; three clicks beams down the journal ---- */
+const say = (text: string, ms?: number) => emit('say', { text, ms })
 function onUfo() {
   if (state.journal) {
     const pending = quests.filter((q) => !state.done[q.id]).map((q) => quests.indexOf(q))
-    const pool = pending.length ? pending.map((i) => whispers[i]) : ['You have heard everything. The portal remembers you.']
-    toast(`<span class="whisper">${pool[Math.floor(Math.random() * pool.length)]}</span>`, 'soft', 5000)
+    const pool = pending.length ? pending.map((i) => whispers[i]) : [pilot.lines.done]
+    say(pool[Math.floor(Math.random() * pool.length)])
     return
   }
   const n = state.ufoClicks + 1
   set({ ufoClicks: n })
-  if (n === 1) toast('The ship flickers…', 'soft')
-  else if (n === 2) toast('It is trying to tell you something.', 'soft')
+  if (n === 1) say(pilot.lines.first)
+  else if (n === 2) say(pilot.lines.second)
   else {
     set({ journal: true })
     audio.chord([0, 4, 7, 9], { strum: 0.12 })
-    toast("<b>The Seeker's Journal</b> was beamed down. It's in the bottom-left corner.", 'rune', 5200)
+    say(pilot.lines.journal, 5200)
   }
 }
 

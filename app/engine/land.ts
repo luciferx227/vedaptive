@@ -646,6 +646,8 @@ interface Sprite {
   ax: number; ay: number
   /** clickable head */
   hx: number; hy: number; hr: number
+  /** optional rectangular hit (centred on hx, hy) instead of the round head, so close neighbours never overlap */
+  hw?: number; hh?: number
   base?: boolean
   draw: (g: P.G) => void
 }
@@ -671,7 +673,10 @@ function addFlora(layer: HTMLElement, o: { x: number; y: number; kind: string; i
   s.draw(g)
   const hit = document.createElement('b')
   hit.className = 'hit'
-  hit.style.cssText = `left:${pct((s.hx - s.hr) / s.w)};top:${pct((s.hy - s.hr) / s.h)};width:${pct((s.hr * 2) / s.w)};height:${pct((s.hr * 2) / s.h)}`
+  if (s.hw && s.hh) {
+    hit.classList.add('hit-col')
+    hit.style.cssText = `left:${pct((s.hx - s.hw / 2) / s.w)};top:${pct((s.hy - s.hh / 2) / s.h)};width:${pct(s.hw / s.w)};height:${pct(s.hh / s.h)}`
+  } else hit.style.cssText = `left:${pct((s.hx - s.hr) / s.w)};top:${pct((s.hy - s.hr) / s.h)};width:${pct((s.hr * 2) / s.w)};height:${pct((s.hr * 2) / s.h)}`
   el.append(halo, cv, hit)
   layer.appendChild(el)
   return el
@@ -696,10 +701,13 @@ function bloomSprite(type: BloomType, R: number, b: P.Bloom, seed: number, stemH
   }
 }
 
-function spireSprite(h: number, size: number, col: string, seed: number, pal: Pal): Sprite {
-  const w = size * 8, top = size * 2.4
+/** colW: give the stalk a column-shaped hit this wide (tip to lower stem) instead of a round head. */
+function spireSprite(h: number, size: number, col: string, seed: number, pal: Pal, colW = 0): Sprite {
+  const w = Math.max(size * 8, colW), top = size * 2.4
+  const hitTop = top - size * 1.4, hitBot = top + h * 0.75
+  const col_ = colW ? { hy: (hitTop + hitBot) / 2, hw: colW, hh: hitBot - hitTop } : { hy: top + h * 0.35 }
   return {
-    w, h: h + top + size, ax: w / 2, ay: h + top, hx: w / 2, hy: top + h * 0.35, hr: Math.max(size * 2.4, h * 0.3), base: true,
+    w, h: h + top + size, ax: w / 2, ay: h + top, hx: w / 2, hr: Math.max(size * 2.4, h * 0.3), base: true, ...col_,
     draw: (g) => P.spire(g, w / 2, h + top, h, size, col, rng(seed), pal.stem),
   }
 }
@@ -749,13 +757,18 @@ function floraLayer(ctx: Ctx, layer: HTMLElement, r: Rng) {
     })
   }
   if (w.id === 'music') {
-    const spots = [0.04, 0.13, 0.22, 0.31, 0.69, 0.8, 0.91]
+    // phones: pulled in from the screen edges (and clear of the river) so every note can be touched
+    const spots = mob ? [0.09, 0.18, 0.27, 0.36, 0.64, 0.75, 0.86] : [0.04, 0.13, 0.22, 0.31, 0.69, 0.8, 0.91]
+    const xs = spots.map((t) => (ctx.side === 'center' ? VW * t : freeX(ctx, t * 0.85 + (t > 0.5 ? 0.15 : 0))))
+    // each stalk gets its own column of touch, never wider than the gap to its neighbours
+    const gap = Math.min(...xs.slice(1).map((x, i) => x - xs[i]))
+    const colW = Math.min(gap * 0.94, 70)
     for (let i = 0; i < 7; i++) {
-      const x = ctx.side === 'center' ? VW * spots[i] : freeX(ctx, spots[i] * 0.85 + (spots[i] > 0.5 ? 0.15 : 0)), y = 820 + (i % 2) * 26
+      const x = xs[i], y = 820 + (i % 2) * 26
       const h = 130 + ((i * 37) % 70)
-      avoid.push([x, 50])
+      avoid.push([x, Math.max(50, gap * 0.55)])
       const col = colorAt(i)
-      items.push({ y, add: () => addFlora(layer, { x, y, kind: 'sing', idx: i, note: i, color: col, sprite: spireSprite(h, mob ? 8 : 10, col, hash('sing' + i), pal) }) })
+      items.push({ y, add: () => addFlora(layer, { x, y, kind: 'sing', idx: i, note: i, color: col, sprite: spireSprite(h, mob ? 8 : 10, col, hash('sing' + i), pal, colW) }) })
     }
   }
   if (w.id === 'shop') {

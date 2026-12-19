@@ -88,6 +88,7 @@ ul, ol { list-style: none; }
   transition: transform .7s cubic-bezier(.3, 1.5, .45, 1), filter .45s;
 }
 .flora .hit { position: absolute; border-radius: 50%; pointer-events: auto; cursor: pointer; }
+.flora .hit.hit-col { border-radius: 18px; }
 .flora .halo {
   position: absolute; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 60%, transparent), color-mix(in srgb, var(--c) 18%, transparent) 55%, transparent);
@@ -570,3 +571,44 @@ ul, ol { list-style: none; }
   .scroll-cue:not(.is-home) { bottom: 12px; }
 }
 .reward-card .p-rule { margin-left: auto; margin-right: auto; }
+
+/* constellation names sit above the landscape so mountains and trees never cover them */
+#cons-labels { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.cons-label {
+  position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; will-change: transform, opacity;
+  font-family: var(--f-body); font-weight: 600; font-size: 11px; letter-spacing: .28em; text-transform: uppercase;
+  color: #f5f8ff;
+  text-shadow: 0 0 4px rgba(0, 0, 0, .95), 0 0 10px rgba(0, 0, 0, .8), 0 0 14px color-mix(in srgb, var(--accent2) 55%, transparent);
+}
+@media (max-width: 759px) { .cons-label { font-size: 9px; letter-spacing: .22em; } }
+
+/* ---------- Jaylien: the pilot pops out of the ship and talks ---------- */
+.pilot { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+.pilot-char {
+  position: absolute; width: 168px; height: 222px; opacity: 0;
+  transform: translateX(var(--from, 0)) scale(.2); transition: transform .4s cubic-bezier(.5, 0, .8, .4), opacity .3s;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .45)) drop-shadow(0 0 16px color-mix(in srgb, var(--accent2) 45%, transparent));
+}
+.pilot.is-open .pilot-char { opacity: 1; transform: none; transition: transform .55s cubic-bezier(.3, 1.5, .5, 1), opacity .2s; }
+.pilot-bubble {
+  position: absolute; padding: 13px 18px 15px; border-radius: 20px; cursor: pointer;
+  background: #f4f2ff; color: #171033; box-shadow: 0 0 26px color-mix(in srgb, var(--accent2) 45%, transparent), 0 14px 34px rgba(0, 0, 0, .45);
+  opacity: 0; scale: .7; transition: opacity .25s, scale .25s;
+}
+.pilot.is-open .pilot-bubble { opacity: 1; scale: 1; pointer-events: auto; animation: bubble-in .4s cubic-bezier(.3, 1.5, .5, 1) .15s backwards; }
+.pilot-bubble::before { content: ''; position: absolute; width: 18px; height: 18px; background: inherit; border-radius: 3px; rotate: 45deg; }
+.pilot-bubble.is-right { transform-origin: 0 40px; }
+.pilot-bubble.is-right::before { left: -7px; top: 32px; }
+.pilot-bubble.is-left { transform-origin: 100% 40px; }
+.pilot-bubble.is-left::before { right: -7px; top: 32px; }
+.pilot-bubble.is-below { transform-origin: var(--tail) 0; }
+.pilot-bubble.is-below::before { left: calc(var(--tail) - 9px); top: -7px; }
+.pilot-name { position: relative; display: block; margin-bottom: 3px; font-family: var(--f-display); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #6a2fd0; }
+.pilot-bubble p { position: relative; font-size: 15px; font-weight: 500; line-height: 1.45; }
+.pilot-rest { visibility: hidden; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes bubble-in { from { opacity: 0; scale: .5; } }
+@media (max-width: 759px) {
+  .pilot-char { width: 118px; height: 156px; }
+  .pilot-bubble p { font-size: 14px; }
+}

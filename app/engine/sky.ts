@@ -65,6 +65,10 @@ const DECOYS = ['serpent', 'seed', 'phoenix', 'spiral']
 interface Star { x: number; y: number; s: number; tw: number; ph: number; c: number }
 interface Cons {
   key: string; name: string; x: number; y: number; R: number
+  /** DOM label, drawn above the landscape so mountains and trees never cover it */
+  label: HTMLElement
+  /** how far below the centre the title starts: just under the lowest star */
+  labelY: number
   stars: { x: number; y: number; s: number; ph: number; bright: boolean }[]
   edges: [number, number][]; hover: number; lit: number
 }
@@ -98,6 +102,7 @@ let strips: HTMLCanvasElement[] = []
 let t = 0
 const par = { x: 0, y: 0 }
 let beamCache: { c: HTMLCanvasElement; x: number; y: number } | null = null
+let labelLayer: HTMLElement
 
 /** Constellations kept glowing (quest progress). */
 export const awake = new Set<string>()
@@ -136,6 +141,10 @@ export function init(canvas: HTMLCanvasElement) {
   cv = canvas
   c = cv.getContext('2d')!
   sprite = makeSprite()
+  labelLayer = document.createElement('div')
+  labelLayer.id = 'cons-labels'
+  labelLayer.setAttribute('aria-hidden', 'true')
+  document.body.appendChild(labelLayer)
   resize()
 }
 
@@ -287,7 +296,7 @@ function buildLayout(r: Rng) {
     bodies = [B(0.87, 0.14, 0.1, pl.hue, mainType, pl.ring), B(0.07, 0.31, 0.035, (pl.hue + 60) % 360, 'moon', false, 0.3)]
   } else if (world.side === 'center') {
     // home: big blue planet top right, purple moon, a small ringed world, UFO in the middle
-    slots = [[0.08, 0.22], [0.2, 0.11], [0.13, 0.44], [0.91, 0.47]]
+    slots = [[0.08, 0.21], [0.2, 0.11], [0.13, 0.405], [0.895, 0.43]]
     bodies = [
       B(0.85, 0.17, 0.16, pl.hue, 'ice', false, 0.35),
       B(0.31, 0.13, 0.058, 272, 'moon', false, 0.3),
@@ -311,12 +320,17 @@ function buildLayout(r: Rng) {
   const decoys = DECOYS.slice().sort(() => r() - 0.5).slice(0, slots.length - 3)
   const keys = [...QUEST_CONS, ...decoys].sort(() => r() - 0.5)
   const R = mob ? 30 : Math.max(40, Math.min(80, m * 0.07))
+  labelLayer.replaceChildren()
   cons = keys.map((key, i) => {
     const d = CONSTELLATIONS[key]
     const [fx, fy] = slots[i]
     const x = fx * W, y = fy * H
+    const label = document.createElement('span')
+    label.className = 'cons-label'
+    label.textContent = d.name
+    labelLayer.appendChild(label)
     return {
-      key, name: d.name, x, y, R, edges: d.edges, hover: 0, lit: 0,
+      key, name: d.name, x, y, R, label, labelY: Math.max(...d.pts.map((q) => q[1])) * R + 13, edges: d.edges, hover: 0, lit: 0,
       stars: d.pts.map(([px, py], j) => ({
         x: x + px * R + (r() - 0.5) * R * 0.06,
         y: y + py * R + (r() - 0.5) * R * 0.06,
@@ -588,19 +602,9 @@ function drawCons() {
     c.globalCompositeOperation = 'source-over'
 
     const labelA = Math.max(k.hover, glow * 0.7)
-    if (labelA > 0.03) {
-      c.font = `500 ${isMobile() ? 9 : 11}px Montserrat, system-ui, sans-serif`
-      ;(c as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '3px'
-      c.textAlign = 'center'
-      c.fillStyle = `rgba(245,248,255,${labelA})`
-      c.shadowColor = 'rgba(0,0,0,.95)'
-      c.shadowBlur = 6
-      c.fillText(k.name.toUpperCase(), k.x, k.y + k.R * 1.2 + 16)
-      c.shadowColor = world.accent2
-      c.shadowBlur = 10
-      c.shadowBlur = 0
-      ;(c as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px'
-    }
+    const a = labelA > 0.03 ? labelA.toFixed(2) : '0'
+    if (k.label.style.opacity !== a) k.label.style.opacity = a
+    if (labelA > 0.03) k.label.style.transform = `translate3d(${(k.x + ox).toFixed(1)}px, ${(k.y + oy + k.labelY).toFixed(1)}px, 0) translateX(-50%)`
     c.restore()
   }
 }

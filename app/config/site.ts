@@ -216,7 +216,23 @@ export const quests: Quest[] = [
 */
 export const rewardUnlock: QuestId[] = ['bloom', 'weaver', 'falling', 'ring', 'hum']
 
-/** Whispers the UFO gives once the journal is found. */
+/**
+  Jaylien, the ship's pilot. Clicking the passing ship beams Jaylien out to talk in a speech bubble.
+  The 3D Jaylien is modelled in code from the character art (engine/jaylien.ts). To use a sculpted model instead,
+  put a .glb file in public/ (e.g. public/jaylien.glb) and set model: 'jaylien.glb'.
+*/
+export const pilot = {
+  name: 'Jaylien',
+  model: '',
+  lines: {
+    first: 'Whoa, hi! You can actually see my ship?',
+    second: "Okay, okay. I've been trying to tell you something.",
+    journal: "Here, take my Seeker's Journal. I left it in the bottom-left corner for you.",
+    done: 'You have heard everything. The portal remembers you.',
+  },
+}
+
+/** Whispers Jaylien gives once the journal is found. */
 export const whispers = [
   'The smallest flowers in the Origin Grove are not decoration.',
   'Some constellations wake when you touch them. Order matters.',

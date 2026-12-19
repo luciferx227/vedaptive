@@ -6,6 +6,7 @@ import * as audio from './engine/audio'
 import { on, toast } from './engine/util'
 import { WorldPanel } from './components/Panels'
 import { StarMap, Journal, Lightbox, Toasts } from './components/Overlays'
+import { Jaylien } from './components/Jaylien'
 import { Logo, IconSound, IconMute, IconEye, IconPanel, IconMap, IconBook } from './components/Icons'
 
 const idFromHash = () => {
@@ -160,11 +161,11 @@ export default function App() {
   const wi = worlds.findIndex((w) => w.id === world.id)
   const nextWorld = worlds[(wi + 1) % worlds.length]
 
-  // open the journal the moment it's found
+  // open the journal once Jaylien has finished handing it over (see onUfo in engine/quests.ts)
   useEffect(() => {
     if (seeker.journal && !journalWasFound.current) {
       journalWasFound.current = true
-      setTimeout(() => setJournal(true), 1200)
+      setTimeout(() => setJournal(true), 5300)
     }
   }, [seeker.journal])
 
@@ -300,6 +301,7 @@ export default function App() {
         }}
       />
       <Lightbox art={art} onClose={() => setArt(null)} />
+      <Jaylien />
       <Toasts />
     </>
   )
