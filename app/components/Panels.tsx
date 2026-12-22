@@ -1,5 +1,6 @@
 /* Content panels, one per world, shown as neon HUD cards over the scene. Copy lives in app/config/site.ts. */
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent } from 'react'
+import { Wordmark } from './Wordmark'
 import { brand, home, music, visuals, events, shop, about, contact, links, reward, type World } from '../config/site'
 import * as audio from '../engine/audio'
 import { drawArt } from '../engine/art'
@@ -29,28 +30,19 @@ function Head({ world, title }: { world: World; title: string }) {
 
 /* ---------- Home ---------- */
 function Hero({ go, openMap }: PanelProps) {
-  const letters = brand.name.split('')
   const [hit, setHit] = useState<number | null>(null)
   return (
     <section className="hero" aria-label="Welcome">
       <p className="hero-kicker eyebrow">{home.kicker}</p>
       <h1 className="hero-title" aria-label={brand.name}>
-        {letters.map((ch, i) => (
-          <span
-            key={i}
-            aria-hidden="true"
-            className={'hl' + (hit === i ? ' hl-hit' : '')}
-            data-ch={ch}
-            style={{ ['--i' as string]: i }}
-            onPointerEnter={() => {
-              audio.note(i, { vol: 0.12 })
-              setHit(i)
-            }}
-            onAnimationEnd={() => setHit(null)}
-          >
-            {ch}
-          </span>
-        ))}
+        <Wordmark
+          hit={hit}
+          onLetter={(i) => {
+            audio.note(i, { vol: 0.12 })
+            setHit(i)
+          }}
+          onSettled={() => setHit(null)}
+        />
       </h1>
       <p className="hero-tag">
         {brand.tagline.map((t, i) => (
@@ -159,19 +151,22 @@ function Events(p: PanelProps) {
       <Head world={p.world} title={events.title} />
       <p className="p-body">{events.body}</p>
       <ul className="gigs">
-        {events.list.map((e, i) => (
+        {events.list.map((e) => (
           <li key={e.title} className="gig">
             <span className="gig-date">
               <b>{e.date}</b>
-              <small>{String(i + 1).padStart(2, '0')}</small>
+              <small>{e.year}</small>
             </span>
             <div className="gig-info">
               <span className="gig-title">{e.title}</span>
-              <span className="gig-place">{e.place} · w/ {e.tag}</span>
+              <span className="gig-place">{e.place}</span>
+              {e.note && <span className="gig-note">{e.note}</span>}
             </div>
-            <a className="gig-link" href={links.dubilluminaughty} target="_blank" rel="noreferrer">
-              Tickets <IconArrow width={14} height={14} />
-            </a>
+            {e.url && (
+              <a className="gig-link" href={e.url} target="_blank" rel="noreferrer">
+                Tickets <IconArrow width={14} height={14} />
+              </a>
+            )}
           </li>
         ))}
       </ul>
@@ -227,6 +222,12 @@ function About(p: PanelProps) {
       {about.body.map((t, i) => (
         <p key={i} className={'p-body' + (i === 0 ? ' p-lead' : '')}>{t}</p>
       ))}
+      <p className="label">Notable performances</p>
+      <ul className="notable">
+        {about.notable.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
       <ul className="pillars">
         {about.pillars.map((t, i) => (
           <li key={t} onPointerEnter={() => audio.note(i * 2, { vol: 0.1 })}>

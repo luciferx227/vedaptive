@@ -5,7 +5,8 @@ import { on } from '../engine/util'
 import { drawArt } from '../engine/art'
 import type { SeekerState } from '../engine/quests'
 import { doneCount, rewardOpen, rewardProgress } from '../engine/quests'
-import { IconClose, IconSpark, Logo } from './Icons'
+import { IconClose, IconSpark } from './Icons'
+import { Wordmark } from './Wordmark'
 
 function Overlay({ open, onClose, label, className, children }: { open: boolean; onClose: () => void; label: string; className?: string; children: ReactNode }) {
   const [mounted, setMounted] = useState(open)
@@ -63,7 +64,7 @@ export function StarMap({ open, onClose, current, go, state, reveal }: { open: b
           <ellipse cx="50" cy="50" rx="30" ry="23" />
           <ellipse cx="50" cy="50" rx="16" ry="12" />
         </svg>
-        <div className="map-sun"><Logo size={44} /><span>Vedaptive</span></div>
+        <div className="map-sun"><Wordmark /></div>
         {worlds.map((w: World, i) => (
           <button
             key={w.id}

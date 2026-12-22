@@ -32,7 +32,7 @@ export interface World {
 export const brand = {
   name: 'VEDAPTIVE',
   tagline: ['Music', 'Nature', 'Higher Vibes'],
-  description: 'Vedaptive: music, nature and higher vibes. Warp through a cosmic forest of sound, visuals and gatherings.',
+  description: 'Vedaptive: Midwest DJ and producer of deep bass and wubz. Warp through a cosmic forest of sound, visuals and upcoming shows.',
 }
 
 // PLACEHOLDER links — swap in the real profiles / pages. '#' hides nothing, it just goes nowhere.
@@ -145,15 +145,28 @@ export const visuals = {
   tiles: ['Spore Mandala', 'Third Bloom', 'Orbit Garden', 'Fern Signal', 'Lotus Engine', 'Starseed'],
 }
 
+export interface Show {
+  /** Short date for the badge, e.g. 'DEC 31' or 'APR 8–11'. */
+  date: string
+  year: string
+  title: string
+  place: string
+  /** Optional extra line, e.g. "New Year's Eve" or 'Date to be confirmed'. */
+  note?: string
+  /** Ticket / event page. Leave it out and the Tickets link is hidden. */
+  url?: string
+}
+
 export const events = {
-  title: 'See you under the trees',
-  body: 'Shows with the Dubilluminaughty family. Sound systems in the woods, visuals in the branches, everyone under one sky. Dates drop here first.',
-  // PLACEHOLDER events
+  title: 'Upcoming shows',
+  body: 'Catch Vedaptive live. Deep bass, wubz and wonky vibes across the Midwest and beyond. Dates drop here first.',
   list: [
-    { date: 'TBA', title: 'Aurora Sessions', place: 'Location to be announced', tag: 'Dubilluminaughty' },
-    { date: 'TBA', title: 'Mycelium Night', place: 'Location to be announced', tag: 'Dubilluminaughty' },
-    { date: 'TBA', title: 'Higher Vibes Gathering', place: 'Location to be announced', tag: 'Vedaptive' },
-  ],
+    { date: 'DEC 31', year: '2026', title: 'Iowa Techno Transcendence', place: 'Cedar Rapids, Iowa', note: "New Year's Eve" },
+    { date: 'JAN 22', year: '2027', title: "Guac's Birthday", place: 'Location to be announced', note: 'Date to be confirmed' },
+    { date: 'APR 8–11', year: '2027', title: 'Space Wooks Festival', place: 'Cord, Arkansas' },
+    { date: 'SEP 25', year: '2027', title: 'Lost Woods Music Festival', place: 'Cedar Falls, Iowa' },
+  ] as Show[],
+  // Past shows (event name, date, location) are on their way from the artist; add them here when they arrive.
 }
 
 export const shop = {
@@ -170,10 +183,19 @@ export const shop = {
 
 export const about = {
   title: 'Who is Vedaptive?',
-  // PLACEHOLDER bio — replace with the real story.
+  // Artist bio, from Vedaptive (lightly tidied for grammar).
   body: [
-    "I make bass music for the woods at night. The weight of a sound system, the hum of the trees, and a crowd that showed up to feel something.",
-    "Every set is a reason to slow down, look up and come back to yourself, to each other and to whatever is out there past the stars.",
+    'Vedaptive is a Midwest-based DJ and emerging music producer specializing in deep bass and wubz, where versatility and adaptability come second nature.',
+    'With 12 booked shows and 2 festivals in the first year, the motion comes strong, the energy comes high and the vibes stay wonky.',
+    'As the second artist to join the Dubilluminaughty Collaborative, Vedaptive also brings industry experience across event promotion, festival logistics and stage crew operations.',
+  ],
+  notable: [
+    'Dub Slingers Vol. 1',
+    'Bass Journeys Music Festival',
+    'Lost Woods Festival',
+    "Electro Abi's Iowa Bass Takeover",
+    'Road To Symmetry (Ames, IA)',
+    'Iowa Techno NYE Transcendence (North Point, Cedar Rapids)',
   ],
   pillars: ['Music', 'Nature', 'Community', 'Beyond'],
 }

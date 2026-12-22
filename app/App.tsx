@@ -7,7 +7,8 @@ import { on, toast } from './engine/util'
 import { WorldPanel } from './components/Panels'
 import { StarMap, Journal, Lightbox, Toasts } from './components/Overlays'
 import { Jaylien } from './components/Jaylien'
-import { Logo, IconSound, IconMute, IconEye, IconPanel, IconMap, IconBook } from './components/Icons'
+import { IconSound, IconMute, IconEye, IconPanel, IconMap, IconBook } from './components/Icons'
+import { Wordmark } from './components/Wordmark'
 
 const idFromHash = () => {
   const h = window.location.hash.replace('#', '')
@@ -210,8 +211,7 @@ export default function App() {
 
       <nav id="nav" aria-label="Destinations">
         <button className="brand" onClick={() => go('home')} aria-label="Vedaptive home">
-          <Logo />
-          <span>VEDAPTIVE</span>
+          <Wordmark />
         </button>
         <ul className="nav-links">
           {worlds.slice(1).map((w) => (

@@ -48,20 +48,3 @@ export const IconSpark = (p: SVGProps<SVGSVGElement>) => (
 export const IconSend = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z" /></svg>
 )
-
-/** Vedaptive emblem: two leaves forming a V with a star between them. */
-export function Logo({ size = 30 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <defs>
-        <linearGradient id="lg-v" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--accent2)" />
-          <stop offset="1" stopColor="var(--accent)" />
-        </linearGradient>
-      </defs>
-      <path d="M4 6c6 2 11 9 16 28C15 22 9 13 4 6z" fill="url(#lg-v)" />
-      <path d="M36 6c-6 2-11 9-16 28 5-12 11-21 16-28z" fill="url(#lg-v)" opacity=".85" />
-      <path d="M20 4l1.6 3.6 3.9.4-2.9 2.6.8 3.8L20 12.5l-3.4 1.9.8-3.8-2.9-2.6 3.9-.4z" fill="#fff" />
-    </svg>
-  )
-}
