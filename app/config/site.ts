@@ -166,7 +166,23 @@ export const events = {
     { date: 'APR 8–11', year: '2027', title: 'Space Wooks Festival', place: 'Cord, Arkansas' },
     { date: 'SEP 25', year: '2027', title: 'Lost Woods Music Festival', place: 'Cedar Falls, Iowa' },
   ] as Show[],
-  // Past shows (event name, date, location) are on their way from the artist; add them here when they arrive.
+  pastTitle: 'Previous shows',
+  pastJump: 'See previous shows',
+  // Newest first. The artist is still tracking down a few missing dates; slot them in here.
+  past: [
+    { date: 'OCT 30', year: '2026', title: 'Hallows Eve Twisted Dubz', place: 'Warehouse Wonderland · Cedar Falls, IA' },
+    { date: 'OCT 3', year: '2026', title: 'Symmetry', place: 'Mad Hatters · Fairfield, IA' },
+    { date: 'SEP 25–26', year: '2026', title: 'Lost Woods Music Festival', place: 'Cedar Falls, IA' },
+    { date: 'AUG 28', year: '2026', title: 'Road to Symmetry', place: 'The Break Room · Ames, IA' },
+    { date: 'JUL 30', year: '2026', title: 'Iowa Bass Takeover', place: "Electro Abi's · Minneapolis, MN" },
+    { date: 'MAY 29', year: '2026', title: 'IN2DEEP', place: 'The Box · Iowa City, IA' },
+    { date: 'MAY 22–24', year: '2026', title: 'Bass Journeys Music Festival', place: 'Libertyville, IA' },
+    { date: 'MAY 1', year: '2026', title: 'Dub Slingers Vol. 1', place: 'The Loft · Waterloo, IA' },
+    { date: 'FEB 13', year: '2026', title: 'Silent Disco Party', place: 'The Break Room · Ames, IA' },
+    { date: 'JAN 31', year: '2026', title: 'Bass Lounge', place: 'The Box · Iowa City, IA' },
+    { date: 'JAN 2', year: '2026', title: 'Bass Gone Wild', place: 'Wildwood · Iowa City, IA' },
+    { date: 'NOV 22', year: '2025', title: 'Cue the Bass', place: 'The Break Room · Ames, IA' },
+  ] as Show[],
 }
 
 export const shop = {

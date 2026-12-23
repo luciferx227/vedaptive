@@ -146,10 +146,17 @@ function Visuals(p: PanelProps) {
 
 /* ---------- Events ---------- */
 function Events(p: PanelProps) {
+  const past = useRef<HTMLHeadingElement>(null)
+  const toPast = () => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    past.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
+    past.current?.focus({ preventScroll: true })
+  }
   return (
     <Card>
       <Head world={p.world} title={events.title} />
       <p className="p-body">{events.body}</p>
+      <button className="btn btn-link past-jump" onClick={toPast}>{events.pastJump} <span aria-hidden="true">↓</span></button>
       <ul className="gigs">
         {events.list.map((e) => (
           <li key={e.title} className="gig">
@@ -167,6 +174,20 @@ function Events(p: PanelProps) {
                 Tickets <IconArrow width={14} height={14} />
               </a>
             )}
+          </li>
+        ))}
+      </ul>
+      <h3 className="label past-label" ref={past} tabIndex={-1}>{events.pastTitle}</h3>
+      <ul className="past">
+        {events.past.map((e) => (
+          <li key={e.title + e.date + e.year} className="past-show">
+            <span className="past-date">
+              {e.date} <small>{e.year}</small>
+            </span>
+            <div className="gig-info">
+              <span className="past-title">{e.title}</span>
+              <span className="gig-place">{e.place}</span>
+            </div>
           </li>
         ))}
       </ul>

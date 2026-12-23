@@ -100,6 +100,9 @@ export default function App() {
     let acc = 0
     let lockUntil = 0
     let touchY: number | null = null
+    let touchScrolls = { up: false, down: false }
+    let panelScrollAt = -Infinity
+    const seenTop = new WeakMap<Element, number>()
     const step = (d: number) => {
       const now = performance.now()
       if (now < lockUntil) return
@@ -120,16 +123,34 @@ export default function App() {
       }
       return false
     }
+    const onScroll = (e: Event) => {
+      if (!(e.target instanceof Element)) return
+      panelScrollAt = performance.now()
+      seenTop.set(e.target, e.target.scrollTop)
+    }
+    // the browser may move the panel before the wheel event reaches us, so compare with where we last saw it
+    const justMoved = (t: EventTarget | null) => {
+      const panel = t instanceof Element ? t.closest('.panel') : null
+      return !!panel && Math.abs(panel.scrollTop - (seenTop.get(panel) ?? 0)) > 1
+    }
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return
       const d = e.deltaY > 0 ? 1 : -1
-      if (canScroll(e.target, d)) return
-      if (performance.now() < lockUntil) return
+      const now = performance.now()
+      // leftover momentum from scrolling a panel must not warp: wait for a pause at its end first
+      if (canScroll(e.target, d) || justMoved(e.target) || now - panelScrollAt < 250) {
+        panelScrollAt = now
+        acc = 0
+        return
+      }
+      if (now < lockUntil) return
       acc += e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY
       if (Math.abs(acc) > 70) step(acc > 0 ? 1 : -1)
     }
     const onTouchStart = (e: TouchEvent) => {
       touchY = e.touches[0].clientY
+      // judged at the start: the swipe that brings a panel to its end should not also warp
+      touchScrolls = { up: canScroll(e.target, -1), down: canScroll(e.target, 1) }
     }
     const onTouchEnd = (e: TouchEvent) => {
       if (touchY == null) return
@@ -137,7 +158,7 @@ export default function App() {
       touchY = null
       if (Math.abs(dy) < 70) return
       const d = dy > 0 ? 1 : -1
-      if (!canScroll(e.target, d)) step(d)
+      if (!(d > 0 ? touchScrolls.down : touchScrolls.up)) step(d)
     }
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName
@@ -147,11 +168,13 @@ export default function App() {
       else return
       e.preventDefault()
     }
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true })
     window.addEventListener('wheel', onWheel, { passive: true })
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchend', onTouchEnd, { passive: true })
     window.addEventListener('keydown', onKey)
     return () => {
+      window.removeEventListener('scroll', onScroll, { capture: true })
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchend', onTouchEnd)
